@@ -36,6 +36,9 @@
       </div>
       <router-link to="/api-get-data" class="secondary-btn"
         >Api Get Data</router-link
+      > &nbsp;
+      <router-link to="/plus-minus-multi-divide" class="secondary-btn"
+        >Math Operations</router-link
       >
     </div>
   </div>

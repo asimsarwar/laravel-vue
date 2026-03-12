@@ -1,79 +1,81 @@
 import { defineStore } from 'pinia';
 import userService from '../services/userService';
 
-/**
- * Store for managing administrative user list and CRUD operations.
- */
 export const useUserStore = defineStore('userStore', {
     state: () => ({
-        users: [], // List of all users
-        isLoading: false, // Loading state flag
-        error: null // Error message
+        users: [],
+        isLoading: false,
+        error: null
     }),
 
     actions: {
-        /**
-         * Fetch the list of users from the backend.
-         */
+        getErrorMessage(err) {
+            if (err.response && err.response.data) {
+                const data = err.response.data;
+                if (data.errors) {
+                    const firstErrorField = Object.keys(data.errors)[0];
+                    if (firstErrorField && data.errors[firstErrorField].length > 0) {
+                        return data.errors[firstErrorField][0];
+                    }
+                }
+                return data.message || 'An error occurred';
+            }
+            return err.message || 'Failed to process request';
+        },
+
         async fetchUsers() {
             this.isLoading = true;
+            this.error = null; // Clear any old errors!
             try {
                 const data = await userService.getUsers();
                 this.users = data.users;
             } catch (err) {
-                this.error = err.message || 'Failed to fetch users';
+                this.error = this.getErrorMessage(err);
             } finally {
                 this.isLoading = false;
             }
         },
 
-        /**
-         * Add a new user and refresh the list.
-         * @param {Object} userData - Data for the new user.
-         */
         async addUser(userData) {
             this.isLoading = true;
+            this.error = null;
             try {
                 await userService.createUser(userData);
-                await this.fetchUsers(); // Refresh list to get updated data
+                await this.fetchUsers();
             } catch (err) {
-                this.error = err.message || 'Failed to create user';
+                this.error = this.getErrorMessage(err);
                 throw err;
             } finally {
                 this.isLoading = false;
             }
         },
 
-        /**
-         * Update an existing user's information.
-         * @param {number} id - User ID to update.
-         * @param {Object} userData - New user data.
-         */
         async editUser(id, userData) {
             this.isLoading = true;
+            this.error = null;
             try {
-                await userService.updateUser(id, userData);
-                await this.fetchUsers(); // Refresh list to get updated data
+                const response = await userService.updateUser(id, userData);
+                const updatedUser = response.user;
+                const index = this.users.findIndex(u => u.id === id);
+                if (index !== -1) {
+                    this.users[index] = { ...this.users[index], ...updatedUser };
+                }
             } catch (err) {
-                this.error = err.message || 'Failed to update user';
+                this.error = this.getErrorMessage(err);
                 throw err;
             } finally {
                 this.isLoading = false;
             }
         },
 
-        /**
-         * Delete a user by ID.
-         * @param {number} id - User ID to delete.
-         */
         async removeUser(id) {
             this.isLoading = true;
+            this.error = null;
             try {
                 await userService.deleteUser(id);
-                // Optimistically remove from state
                 this.users = this.users.filter(user => user.id !== id);
             } catch (err) {
-                this.error = err.message || 'Failed to delete user';
+                this.error = this.getErrorMessage(err);
             } finally {
                 this.isLoading = false;
             }

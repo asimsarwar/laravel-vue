@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Repositories\Product\ProductRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,7 +36,8 @@ class ProductService implements ProductServiceInterface
      */
     public function getAllProducts(): Collection
     {
-        return $this->productRepository->getAll();
+        $userId = Auth::id();
+        return $this->productRepository->getAll($userId);
     }
 
     /**
@@ -60,6 +62,8 @@ class ProductService implements ProductServiceInterface
     public function createProduct(array $data): Product
     {
         return DB::transaction(function () use ($data) {
+            $data['user_id'] = Auth::id();
+
             return $this->productRepository->create($data);
         });
     }

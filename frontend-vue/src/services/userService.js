@@ -27,6 +27,7 @@ export default {
      */
     async createUser(userData) {
         const response = await api.post('/users', userData);
+        console.log(response.data);
         return response.data;
     },
 

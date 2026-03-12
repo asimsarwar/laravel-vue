@@ -17,7 +17,7 @@ interface ProductRepositoryInterface
      *
      * @return Collection
      */
-    public function getAll(): Collection;
+    public function getAll($userId): Collection;
 
     /**
      * Find a product by ID.

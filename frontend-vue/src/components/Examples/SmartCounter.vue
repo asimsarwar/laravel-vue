@@ -1,63 +1,58 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { useMouse } from '../../composables/useMouse'
-import { useCounterStore } from '@/stores/counter' // Our Pinia Store
+import { useCounterStore } from '@/stores/counter'
+import MainLayout from '../common/MainLayout.vue'
 
-// 1. PINIA: Global State
 const store = useCounterStore()
-
-// 2. COMPOSABLE: Reusable Logic
 const { x, y } = useMouse()
-
-// 3. REF: Primitive Reactive State
 const count = ref(0)
-
-// 4. REACTIVE: Object Reactive State
 const user = reactive({
   name: 'Guest',
   clicks: 0
 })
 
-// 5. REACTIVITY SYSTEM: Computed Property
-// This automatically re-calculates whenever 'count' or 'store.globalCount' changes
 const totalInfluence = computed(() => {
   return count.value + store.globalCount
 })
 
-// Methods (Actions)
 const incrementAll = () => {
-  count.value++         // Updates Ref
-  user.clicks++         // Updates Reactive Object
-  store.increment()     // Updates Pinia Global State
+  count.value++
+  user.clicks++
+  store.increment()
 }
 </script>
 
 <template>
-  <div class="container">
+  <MainLayout>
     <h2>Vue 3 Concept Demo</h2>
     
-    <section>
+    <section class="glass-section mb-4">
       <p><strong>Ref Count:</strong> {{ count }}</p>
       <p><strong>Reactive User:</strong> {{ user.name }} ({{ user.clicks }} clicks)</p>
       <p><strong>Pinia Global:</strong> {{ store.globalCount }}</p>
     </section>
 
-    <hr />
+    <hr class="border-light opacity-25" />
 
-    <section>
-      <p><strong>Total Combined Score:</strong> {{ totalInfluence }}</p>
+    <section class="mb-4">
+      <p class="h4"><strong>Total Combined Score:</strong> {{ totalInfluence }}</p>
     </section>
 
-    <section class="mouse-box">
+    <section class="mouse-box mb-4">
       <p>Mouse is at: {{ x }}, {{ y }}</p>
     </section>
 
-    <button @click="incrementAll">Boost Everything!</button>
-  </div>
+    <button @click="incrementAll" class="btn btn-success btn-lg px-5">Boost Everything!</button>
+  </MainLayout>
 </template>
 
 <style scoped>
-.container { border: 2px solid #42b883; padding: 20px; border-radius: 8px; }
-.mouse-box { font-size: 0.8rem; color: #777; }
-button { background: #42b883; color: white; padding: 10px; border: none; cursor: pointer; }
+.glass-section {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mouse-box { font-size: 0.9rem; color: #aaa; }
 </style>

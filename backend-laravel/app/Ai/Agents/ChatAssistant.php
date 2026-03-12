@@ -40,7 +40,7 @@ class ChatAssistant implements Agent, Conversational, HasTools
     {
         // Return an empty array or implement actual tools
         return [
-            new WebSearch(),
+            // new WebSearch(),
         ];
     }
 }

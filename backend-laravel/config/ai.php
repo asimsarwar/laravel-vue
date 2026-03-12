@@ -53,6 +53,7 @@ return [
         'anthropic' => [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),
+            'model' => env('ANTHROPIC_MODEL', 'claude-3-5-sonnet-20240620'),
         ],
 
         'azure' => [
@@ -67,63 +68,75 @@ return [
         'cohere' => [
             'driver' => 'cohere',
             'key' => env('COHERE_API_KEY'),
+            'model' => env('COHERE_MODEL', 'command-r-plus'),
         ],
 
         'deepseek' => [
             'driver' => 'deepseek',
             'key' => env('DEEPSEEK_API_KEY'),
+            'model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
         ],
 
         'eleven' => [
             'driver' => 'eleven',
             'key' => env('ELEVENLABS_API_KEY'),
+            'model' => env('ELEVENLABS_MODEL', 'eleven-labs/eleven-multilingual-v2'),
         ],
 
         'gemini' => [
             'driver' => 'gemini',
             'key' => env('GEMINI_API_KEY'),
+            'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
         ],
 
         'groq' => [
             'driver' => 'groq',
             'key' => env('GROQ_API_KEY'),
+            'model' => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
         ],
 
         'jina' => [
             'driver' => 'jina',
             'key' => env('JINA_API_KEY'),
+            'model' => env('JINA_MODEL', 'jina-ai/jina-reader-v1'),
         ],
 
         'mistral' => [
             'driver' => 'mistral',
             'key' => env('MISTRAL_API_KEY'),
+            'model' => env('MISTRAL_MODEL', 'mistral-7b-instruct-v0.2'),
         ],
 
         'ollama' => [
             'driver' => 'ollama',
             'key' => env('OLLAMA_API_KEY', ''),
             'url' => env('OLLAMA_BASE_URL', 'http://localhost:11434'),
+            'model' => env('OLLAMA_MODEL', 'llama3.2'),
         ],
 
         'openai' => [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'url' => env('OPENAI_BASE_URL'),
+            'model' => env('OPENAI_MODEL', 'gpt-4o'),
         ],
 
         'openrouter' => [
             'driver' => 'openrouter',
             'key' => env('OPENROUTER_API_KEY'),
+            'model' => env('OPENROUTER_MODEL', 'openrouter/bert-nebulon-alpha'),
         ],
 
         'voyageai' => [
             'driver' => 'voyageai',
             'key' => env('VOYAGEAI_API_KEY'),
+            'model' => env('VOYAGEAI_MODEL', 'voyage-code-2'),
         ],
 
         'xai' => [
             'driver' => 'xai',
             'key' => env('XAI_API_KEY'),
+            'model' => env('XAI_MODEL', 'xai-1'),
         ],
     ],
 

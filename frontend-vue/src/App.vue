@@ -2,7 +2,7 @@
   <div id="app">
     <ChatBox />
     <router-view v-slot="{ Component }">
-      <KeepAlive>
+      <KeepAlive max="10">
         <component :is="Component" />
       </KeepAlive>
       <!-- <CustomDirectives /> -->

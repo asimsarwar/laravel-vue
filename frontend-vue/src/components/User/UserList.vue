@@ -1,83 +1,104 @@
 <template>
-  <div class="user-list-container">
-    <div class="glass-wrapper">
-      <div class="header-actions">
-        <h2>User Listing</h2>
-        <router-link to="/users/create" class="create-btn"
-          >Create New User</router-link
-        >
+  <MainLayout>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0 text-dark">User Listing</h2>
+      <router-link
+        to="/users/create"
+        class="btn btn-success px-4 py-2 shadow-sm rounded-pill"
+      >
+        <i class="bi bi-person-plus me-2"></i> Create New User
+      </router-link>
+    </div>
+
+    <!-- Error Message -->
+    <div
+      v-if="userStore.error"
+      class="alert alert-danger shadow-sm mb-4"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-octagon me-2"></i> {{ userStore.error }}
+    </div>
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+      <div v-if="userStore.isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted mb-0">Loading users...</p>
       </div>
 
-      <div class="nav-links">
-        <router-link to="/dashboard" class="back-btn"
-          >Back to Dashboard</router-link
-        >
-      </div>
-
-      <!-- Error Message -->
-      <div v-if="userStore.error" class="error">
-        {{ userStore.error }}
-      </div>
-
-      <div class="user-list">
-        <div v-if="userStore.isLoading" class="loading">Loading users...</div>
-        <table v-else>
-          <thead>
+      <div v-else class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead
+            class="table-light text-secondary small text-uppercase fw-bold"
+          >
             <tr>
-              <th>#</th>
+              <th class="ps-4">#</th>
               <th>Name</th>
               <th>Email</th>
-              <th>Actions</th>
+              <th class="text-end pe-4">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(user, index) in userStore.users" :key="user.id">
-              <td>{{ index + 1 }}</td>
-              <td>{{ user.name }}</td>
-              <td>{{ user.email }}</td>
-              <td>
-                <router-link :to="`/users/${user.id}/edit`" class="edit-btn"
-                  >Edit</router-link
-                >
-                <router-link :to="`/users/${user.id}`" class="view-btn"
-                  >View</router-link
-                >
-                <button @click="deleteUser(user.id)" class="delete-btn">
-                  Delete
-                </button>
+              <td class="ps-4 text-muted">{{ index + 1 }}</td>
+              <td class="fw-bold text-dark">{{ user.name }}</td>
+              <td class="text-secondary">{{ user.email }}</td>
+              <td class="text-end pe-4">
+                <div class="btn-group shadow-sm">
+                  <router-link
+                    :to="`/users/${user.id}/edit`"
+                    class="btn btn-sm btn-outline-primary"
+                    title="Edit"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </router-link>
+                  <router-link
+                    :to="`/users/${user.id}`"
+                    class="btn btn-sm btn-outline-info"
+                    title="View"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </router-link>
+                  <button
+                    @click="deleteUser(user.id)"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Delete"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-  </div>
+  </MainLayout>
 </template>
 
 <script>
-/**
- * UserList Component
- * Displays a paginated/filtered list of users in a table format.
- * Includes actions for navigation to edit/create and triggers delete operations.
- */
-import { onMounted, onBeforeMount, onUnmounted } from "vue";
+import { onMounted, onUnmounted, watch, onActivated } from "vue";
 import { useUserStore } from "../../stores/userStore";
+import MainLayout from "../common/MainLayout.vue";
 
 export default {
+  components: {
+    MainLayout,
+  },
   setup() {
     const userStore = useUserStore();
 
-    onBeforeMount(() => {
-      console.log("UserList: Component is about to be mounted (onBeforeMount)");
-    });
-
     onMounted(() => {
-      console.log("UserList: Component has been mounted (onMounted)");
       userStore.fetchUsers();
+      userStore.error = null;
     });
 
     onUnmounted(() => {
-      console.log("UserList: Component has been unmounted (onUnmounted)");
+      userStore.error = null;
+    });
+
+    onActivated(() => {
+      userStore.fetchUsers();
+      userStore.error = null;
     });
 
     const deleteUser = async (id) => {
@@ -95,193 +116,11 @@ export default {
 </script>
 
 <style scoped>
-.user-list-container {
-  min-height: 100vh;
-  padding: 40px 20px;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
-    url("../../assets/dashboard_bg.png");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-color: #1a1a2e; /* Fallback dark color */
-  color: #ffffff;
+.table thead th {
+  border-top: none;
+  font-size: 0.8rem;
 }
-
-.glass-wrapper {
-  max-width: 900px;
-  margin: 0 auto;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 30px;
-  border-radius: 20px;
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-}
-
-.header-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 2rem;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.nav-links {
-  margin-bottom: 25px;
-  text-align: left;
-}
-
-.create-btn {
-  padding: 10px 20px;
-  background-color: #4caf50;
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-
-.create-btn:hover {
-  background-color: #43a047;
-  transform: translateY(-2px);
-}
-
-.back-btn {
-  padding: 10px 20px;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: all 0.2s;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.back-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-}
-
-.error {
-  color: #ff5252;
-  margin-bottom: 20px;
-  text-align: left;
-  padding: 10px;
-  background: rgba(255, 82, 82, 0.1);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 82, 82, 0.3);
-}
-
-.user-list {
-  text-align: left;
-}
-
-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 8px;
-  margin-top: 10px;
-}
-
-th {
-  padding: 15px;
-  text-align: left;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #e0e0e0;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-}
-
-th:first-child {
-  border-radius: 8px 0 0 8px;
-}
-th:last-child {
-  border-radius: 0 8px 8px 0;
-}
-
-td {
-  padding: 15px;
-  background-color: rgba(255, 255, 255, 0.03);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-td:first-child {
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px 0 0 8px;
-}
-td:last-child {
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 0 8px 8px 0;
-}
-
-tr:hover td {
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-.edit-btn {
-  padding: 8px 16px;
-  background-color: #2196f3;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  margin-right: 8px;
-  display: inline-block;
-  font-size: 13px;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-
-.edit-btn:hover {
-  background-color: #1e88e5;
-  transform: translateY(-1px);
-}
-
-.delete-btn {
-  padding: 8px 16px;
-  background-color: #f44336;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-
-.delete-btn:hover {
-  background-color: #d32f2f;
-  transform: translateY(-1px);
-}
-
-.loading {
-  padding: 40px;
-  text-align: center;
-  font-style: italic;
-  opacity: 0.7;
-}
-
-.view-btn {
-  padding: 8px 16px;
-  background-color: #ff9800;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  margin-right: 8px;
-  display: inline-block;
-  font-size: 13px;
-  font-weight: bold;
-  transition: all 0.2s;
-}
-
-.view-btn:hover {
-  background-color: #f57c00;
-  transform: translateY(-1px);
+.btn-group .btn {
+  padding: 0.25rem 0.5rem;
 }
 </style>
