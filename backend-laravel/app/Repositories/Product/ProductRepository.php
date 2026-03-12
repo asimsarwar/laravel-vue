@@ -30,9 +30,9 @@ class ProductRepository implements ProductRepositoryInterface
     /**
      * Get all products.
      */
-    public function getAll(): Collection
+    public function getAll($userId): Collection
     {
-        return $this->model->all();
+        return $this->model->where('user_id', $userId)->get();
     }
 
     /**

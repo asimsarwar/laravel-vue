@@ -1,40 +1,51 @@
 <template>
-  <div class="user-profile-container">
-    <Suspense>
-      <template #default>
-        <div v-if="user">
-          <h1>{{ user.name }}</h1>
-          <p>Email: {{ user.email }}</p>
-          <div class="button-group">
-            <button>Message</button>
-            <button>Follow</button>
-            <button>Block</button>
+  <MainLayout>
+    <div class="user-profile-content">
+      <Suspense>
+        <template #default>
+          <div v-if="user" class="profile-card">
+            <div class="avatar-placeholder mb-4">
+              <span class="initials">{{ user.name.charAt(0) }}</span>
+            </div>
+            <h1 class="mb-2 text-white">{{ user.name }}</h1>
+            <p class="email text-light opacity-75 mb-4">{{ user.email }}</p>
+            
+            <div class="d-flex justify-content-center gap-3 mt-4">
+              <button class="btn btn-outline-success px-4">Message</button>
+              <button class="btn btn-success px-4">Follow</button>
+              <button class="btn btn-outline-danger px-4">Block</button>
+            </div>
           </div>
-          <button @click="goBack" class="back-btn">Back to User List</button>
-        </div>
-      </template>
-      <template #fallback>
-        <p>Loading user data...</p>
-      </template>
-    </Suspense>
-  </div>
+        </template>
+        <template #fallback>
+          <div class="loading-state">
+            <div class="spinner-border text-success mb-3" role="status"></div>
+            <p>Loading user data...</p>
+          </div>
+        </template>
+      </Suspense>
+    </div>
+  </MainLayout>
 </template>
 
 <script>
 import { ref, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
+import MainLayout from "../common/MainLayout.vue";
 
 export default {
   name: "UserProfile",
+  components: {
+    MainLayout
+  },
   setup() {
     const route = useRoute();
-    const router = useRouter();
     const user = ref(null);
 
     const fetchUser = async () => {
-      const userId = route.params.id; // Get the user ID from the route
-      // Simulate an API call using the user ID
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const userId = route.params.id;
+      // Simulate an API call
+      await new Promise((resolve) => setTimeout(resolve, 1500));
       user.value = {
         id: userId,
         name: `User ${userId}`,
@@ -42,81 +53,59 @@ export default {
       };
     };
 
-    const goBack = () => {
-      router.push("/users");
-    };
-
     onMounted(fetchUser);
 
     return {
       user,
-      goBack,
     };
   },
 };
 </script>
 
 <style scoped>
-.user-profile-container {
-  min-height: 100vh;
-  padding: 40px 20px;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
-    url("../../assets/dashboard_bg.png");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-color: #1a1a2e; /* Fallback dark color */
-  color: #ffffff;
+.user-profile-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 50vh;
+}
+
+.profile-card {
   text-align: center;
+  padding: 40px;
+}
+
+.avatar-placeholder {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.initials {
+  font-size: 3rem;
+  font-weight: bold;
+  color: white;
 }
 
 h1 {
-  margin: 0;
-  margin-bottom: 10px;
   font-size: 2.5rem;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-p {
-  font-size: 1.1rem;
-  margin-bottom: 30px;
-  opacity: 0.9;
-}
-
-button {
-  padding: 10px 20px;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
   font-weight: bold;
-  transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
 }
 
-button:hover {
-  background-color: #43a047;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+.email {
+  font-size: 1.2rem;
 }
 
-.back-btn {
-  margin-top: 20px;
-  padding: 10px 20px;
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.back-btn:hover {
-  background-color: #1e88e5;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+.loading-state {
+  text-align: center;
+  padding: 60px;
+  color: #aaa;
 }
 </style>

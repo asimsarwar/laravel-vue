@@ -113,7 +113,6 @@ export default {
     );
 
     onMounted(() => {
-      console.log("ChatBox: Component mounted");
       // Ensure guest ID is generated immediately on arrival
       chatStore.initGuestId();
 
@@ -125,12 +124,9 @@ export default {
 
     onUpdated(() => {
       // Lifecycle: This runs after the DOM is re-rendered due to data changes
-      console.log("ChatBox: Component updated (DOM re-rendered)");
     });
 
-    onUnmounted(() => {
-      console.log("ChatBox: Component unmounted");
-    });
+    onUnmounted(() => {});
 
     return {
       authStore,

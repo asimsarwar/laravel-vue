@@ -1,51 +1,70 @@
 <template>
-  <div class="container mt-5">
-    <h3 class="text-danger text-center">New Page</h3>
-    <h1 class="text-center mt-3">{{ $route.query.plan }}</h1>
-    <div class="text-center mb-4">
-      <button class="btn btn-primary mx-2" @click="replaceRoute">
-        Replace Route
-      </button>
-      <button class="btn btn-success mx-2" @click="goBack">Go Back</button>
-      <button class="btn btn-danger mx-2" @click="goForward">Go Forward</button>
+  <MainLayout>
+    <div class="text-center mb-5">
+      <h2 class="fw-bold text-dark display-5 mb-2">API Data Fetching</h2>
+      <p class="text-muted lead">Demonstrating asynchronous data loading from an external service.</p>
+      <h1 v-if="$route.query.plan" class="badge bg-warning text-dark fs-4 px-4 py-2 mt-2 shadow-sm">
+        Plan: {{ $route.query.plan }}
+      </h1>
     </div>
-    <div class="row mt-5">
+
+    <div class="d-flex justify-content-center gap-3 mb-5">
+      <button class="btn btn-outline-primary shadow-sm px-4" @click="replaceRoute">
+        <i class="bi bi-house-door me-2"></i> Home (Replace)
+      </button>
+      <button class="btn btn-outline-danger shadow-sm px-4" @click="goForward">
+        Forward <i class="bi bi-arrow-right ms-2"></i>
+      </button>
+    </div>
+
+    <div class="row g-4 mt-2">
       <div
-        class="col-lg-12 mb-3"
-        v-for="(data, index) in user_data"
-        :key="index"
+        class="col-md-6 col-lg-4"
+        v-for="user in user_data"
+        :key="user.id"
       >
-        <div class="d-flex align-items-center mx-auto" style="max-width: 300px">
-          <div class="image">
-            <img
-              :src="data.avatar"
-              alt="User Avatar"
-              width="50"
-              height="50"
-              class="rounded-circle"
-            />
-          </div>
-          <div class="ms-3">
-            <h5 class="heading-name mb-0">
-              {{ data.first_name }} {{ data.last_name }}
-            </h5>
-            <h6 class="heading-email text-muted mb-0">
-              {{ data.email }}
-            </h6>
+        <div class="card h-100 border-0 shadow-sm hover-lift">
+          <div class="card-body p-4 d-flex align-items-center">
+            <div class="flex-shrink-0">
+              <img
+                :src="user.avatar"
+                :alt="user.first_name"
+                width="70"
+                height="70"
+                class="rounded-circle shadow-sm border border-2 border-white"
+              />
+            </div>
+            <div class="flex-grow-1 ms-4">
+              <h5 class="fw-bold mb-1 text-dark">
+                {{ user.first_name }} {{ user.last_name }}
+              </h5>
+              <p class="text-secondary small mb-0 d-flex align-items-center">
+                <i class="bi bi-envelope me-2"></i> {{ user.email }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+
+    <div v-if="demoStore.isLoading" class="text-center py-5 mt-4">
+      <div class="spinner-grow text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="text-muted mt-3">Fetching remote members...</p>
+    </div>
+  </MainLayout>
 </template>
 
 <script>
 import { useDemoStore } from "@/stores/demoStore";
 import { onMounted } from "vue";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap";
+import MainLayout from "@/components/common/MainLayout.vue";
 
 export default {
+  components: {
+    MainLayout
+  },
   setup() {
     const demoStore = useDemoStore();
 
@@ -65,9 +84,6 @@ export default {
     replaceRoute() {
       this.$router.push({ path: "/", replace: true });
     },
-    goBack() {
-      this.$router.go(-1);
-    },
     goForward() {
       this.$router.go(1);
     },
@@ -81,13 +97,11 @@ export default {
 </script>
 
 <style scoped>
-.heading-name {
-  font-size: 16px; /* Increased font size */
-  font-weight: bold; /* Bold text */
-  text-align: left;
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.heading-email {
-  font-size: 14px; /* Adjusted font size */
-  text-align: left;
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
 }
 </style>

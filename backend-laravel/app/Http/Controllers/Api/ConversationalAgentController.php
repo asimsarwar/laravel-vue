@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Ai\Agents\ChatAssistant;
+use App\Ai\Agents\GeminiAgetn;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ConversationalAgentController extends Controller
 {
@@ -52,9 +54,9 @@ class ConversationalAgentController extends Controller
 
         if (!$conversation) {
             return response()->json([
-                'error' => 'Conversation not found',
+                // 'error' => 'Conversation not found',
                 'message' => 'The conversation does not exist.'
-            ], 404);
+            ], 200);
         }
         
         $messagesQuery = DB::table('agent_conversation_messages')
@@ -92,6 +94,23 @@ class ConversationalAgentController extends Controller
 
     public function startConversation(Request $request): JsonResponse
     {
+        // $textResponse = Gemini::text()
+        //     ->model('gemini-2.5-flash')
+        //     ->system('You are a helpful assistant.')
+        //     ->prompt('Write a conversation between human and Ai')
+        //     ->history([
+        //         ['role' => 'user', 'parts' => [['text' => 'Hello AI']]],
+        //         ['role' => 'model', 'parts' => [['text' => 'Hello human!']]]
+        //     ])
+        //     ->temperature(0.7)
+        //     ->maxTokens(1024)
+        //     ->generate();
+        
+        // return response()->json([
+        //     'demo' => 'Basic prompt hello world',
+        //     'response' => $textResponse->content()
+        // ]);
+
         $request->validate([
             'message' => 'required|string|max:1000',
         ]);
@@ -132,7 +151,7 @@ class ConversationalAgentController extends Controller
         // The ChatAssistant package might need to handle the guest ID association
         // We'll manually associate it after the prompt call if needed or use the 'forGuest' pattern if supported.
 
-        $agent = new ChatAssistant();
+        $agent = new GeminiAgetn();
         if (isset($idObj['user_id'])) {
             $agent->forUser(auth('sanctum')->user());
         } else {
@@ -197,7 +216,7 @@ class ConversationalAgentController extends Controller
         $response = (new ChatAssistant)
             ->continue($conversation_id, $userObject) // true to skip ownership check since we already verified it
             ->prompt($userMessage);
-        \Log::warning(" Continuing conversation with ID: {$conversation_id} for user/guest ID: " . $response);
+        Log::warning(" Continuing conversation with ID: {$conversation_id} for user/guest ID: " . $response);
         // Ensure guest_id is propagated to new messages
         if (isset($idObj['guest_id'])) {
              DB::table('agent_conversation_messages')
